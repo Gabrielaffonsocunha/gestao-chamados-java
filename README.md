@@ -134,6 +134,19 @@ curl http://localhost:8080/api/notifications
 
 Categorias válidas: `ACCESS`, `HARDWARE`, `SOFTWARE`, `NETWORK`, `SECURITY`, `OTHER`. Impacto e urgência: `LOW`, `MEDIUM`, `HIGH`. Os endpoints de saúde ficam em `/actuator/health` em cada serviço, mas não são publicados pelo gateway.
 
+## Demonstração rápida
+
+Use um chamado fictício de segurança com baixo impacto e baixa urgência. A regra do projeto ainda o classifica como **Crítico**, com SLA inicial de 4 horas:
+
+```bash
+curl -X POST http://localhost:8080/api/tickets \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Acesso suspeito de demonstração","description":"Registro fictício para mostrar a regra de prioridade.","requesterEmail":"demo@example.com","category":"SECURITY","impact":"LOW","urgency":"LOW"}'
+```
+
+Com o ID retornado, tente a transição `OPEN → RESOLVED`: ela deve responder `409`. A sequência permitida é `OPEN → IN_PROGRESS → RESOLVED`. Assim, a demonstração mostra a regra de prioridade, o SLA e a validação do ciclo de vida sem usar dados reais.
+
+
 ## Testes
 
 ~~~bash
